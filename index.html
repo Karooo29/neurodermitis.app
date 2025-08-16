@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>🌿 Neurodermitis Tagebuch</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            color: #374151;
+        }
+        .app { max-width: 390px; margin: 0 auto; background: white; min-height: 100vh; }
+        .header { 
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white; padding: 40px 20px 20px; text-align: center;
+            border-radius: 0 0 20px 20px;
+        }
+        .title { font-size: 22px; font-weight: bold; margin-bottom: 15px; }
+        .date-picker { 
+            background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 10px; color: white; padding: 10px; font-size: 16px; width: 200px;
+        }
+        .content { padding: 20px; padding-bottom: 100px; }
+        .section { margin-bottom: 25px; background: #f8fafc; border-radius: 15px; padding: 15px; }
+        .section-title { font-size: 18px; font-weight: 600; color: #166534; margin-bottom: 15px; }
+        .meal-item { margin-bottom: 15px; }
+        .meal-label { font-weight: 500; color: #15803d; margin-bottom: 8px; font-size: 14px; }
+        .fav-label { font-size: 11px; color: #059669; margin-bottom: 5px; }
+        .fav-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+        .fav-btn { 
+            background: #dcfce7; color: #166534; border: none; padding: 4px 8px;
+            border-radius: 12px; font-size: 10px; cursor: pointer; font-weight: 500;
+        }
+        .fav-btn:active { background: #bbf7d0; transform: scale(0.95); }
+        .meal-textarea { 
+            width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;
+            resize: none; height: 50px; font-family: inherit; font-size: 14px;
+        }
+        .meal-textarea:focus { outline: none; border-color: #22c55e; }
+        .med-box { 
+            background: #f0fdf4; border: 1px solid #dcfce7; border-radius: 10px;
+            padding: 12px; margin-bottom: 10px;
+        }
+        .med-title { font-weight: 500; color: #166534; margin-bottom: 10px; font-size: 14px; }
+        .checkbox-row { display: flex; gap: 20px; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; }
+        .checkbox { width: 18px; height: 18px; accent-color: #22c55e; }
+        .checkbox-label { font-size: 13px; color: #374151; }
+        .weather-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .weather-btn { 
+            padding: 12px 6px; border: 2px solid #e5e7eb; border-radius: 10px;
+            background: white; color: #6b7280; cursor: pointer; text-align: center;
+            font-size: 11px; font-weight: 500;
+        }
+        .weather-btn:active { transform: scale(0.95); }
+        .weather-btn.selected { border-color: #22c55e; background: #dcfce7; color: #166534; }
+        .body-item { 
+            background: white; border: 1px solid #e5e7eb; border-radius: 10px;
+            padding: 12px; margin-bottom: 10px;
+        }
+        .body-label { font-weight: 500; color: #374151; margin-bottom: 8px; font-size: 13px; }
+        .severity-row { display: flex; gap: 2px; }
+        .severity-btn { 
+            flex: 1; padding: 6px 2px; border: none; border-radius: 5px;
+            font-size: 9px; font-weight: 500; cursor: pointer; text-align: center;
+            background: #f3f4f6; color: #6b7280;
+        }
+        .severity-btn:active { transform: scale(0.95); }
+        .severity-btn.selected { box-shadow: 0 0 0 2px #22c55e; }
+        .severity-btn.level-0.selected { background: #22c55e; color: white; }
+        .severity-btn.level-1.selected { background: #eab308; color: #374151; }
+        .severity-btn.level-2.selected { background: #f97316; color: white; }
+        .severity-btn.level-3.selected { background: #ef4444; color: white; }
+        .severity-btn.level-4.selected { background: #ec4899; color: white; }
+        .notes-textarea { 
+            width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px;
+            resize: none; height: 70px; font-family: inherit; font-size: 14px;
+        }
+        .notes-textarea:focus { outline: none; border-color: #22c55e; }
+        .save-btn { 
+            width: 100%; background: #22c55e; color: white; border: none; padding: 15px;
+            border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;
+        }
+        .save-btn:active { background: #16a34a; transform: scale(0.98); }
+        .bottom-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
+        .bottom-btn { 
+            flex: 1; background: #f0fdf4; color: #166534; border: 1px solid #dcfce7;
+            padding: 10px; border-radius: 10px; font-weight: 500; cursor: pointer;
+            font-size: 14px; text-align: center;
+        }
+        .bottom-btn:active { background: #dcfce7; transform: scale(0.98); }
+        .entries { background: #f8fafc; border-radius: 12px; padding: 15px; max-height: 200px; overflow-y: auto; }
+        .entries-title { font-weight: 600; color: #374151; margin-bottom: 10px; font-size: 14px; }
+        .entry-item { 
+            background: white; border: 1px solid #e5e7eb; border-radius: 8px;
+            padding: 10px; margin-bottom: 8px; cursor: pointer;
+        }
+        .entry-item:active { background: #f9fafb; transform: scale(0.98); }
+        .entry-date { font-weight: 500; color: #374151; font-size: 13px; }
+        .entry-preview { font-size: 11px; color: #6b7280; margin-top: 3px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="title">🌿 Neurodermitis Tagebuch</div>
+            <input type="date" id="dateInput" class="date-picker">
+        </div>
+        
+        <div class="content">
+            <!-- Mahlzeiten -->
+            <div class="section">
+                <div class="section-title">🍽️ Mahlzeiten</div>
+                
+                <div class="meal-item">
+                    <div class="meal-label">Frühstück</div>
+                    <div class="fav-label">Favoriten:</div>
+                    <div class="fav-grid">
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Weißbrot')">+ Weißbrot</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Schwarzbrot')">+ Schwarzbrot</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Butter')">+ Butter</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Marmelade')">+ Marmelade</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Honig')">+ Honig</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Schokolade')">+ Schokolade</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Hafermilch')">+ Hafermilch</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Kakao')">+ Kakao</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Saft')">+ Saft</button>
+                        <button class="fav-btn" onclick="addFavorite('breakfast', 'Joghurt')">+ Joghurt</button>
+                    </div>
+                    <textarea id="breakfast" class="meal-textarea" placeholder="Was wurde gegessen..."></textarea>
+                </div>
+                
+                <div class="meal-item">
+                    <div class="meal-label">Jause (Vormittag)</div>
+                    <div class="fav-label">Favoriten:</div>
+                    <div class="fav-grid">
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Pfirsich')">+ Pfirsich</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Banane')">+ Banane</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Trauben')">+ Trauben</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Schwarzbeeren')">+ Schwarzbeeren</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Himbeeren')">+ Himbeeren</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Erdbeeren')">+ Erdbeeren</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Apfelmus')">+ Apfelmus</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Apfel')">+ Apfel</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Birne')">+ Birne</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Datteln')">+ Datteln</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Maisstangeln')">+ Maisstangeln</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Krackers')">+ Krackers</button>
+                        <button class="fav-btn" onclick="addFavorite('morningSnack', 'Gurke')">+ Gurke</button>
+                    </div>
+                    <textarea id="morningSnack" class="meal-textarea" placeholder="Was wurde gegessen..."></textarea>
+                </div>
+                
+                <div class="meal-item">
+                    <div class="meal-label">Mittagessen</div>
+                    <textarea id="lunch" class="meal-textarea" placeholder="Was wurde gegessen..."></textarea>
+                </div>
+                
+                <div class="meal-item">
+                    <div class="meal-label">Jause (Nachmittag)</div>
+                    <div class="fav-label">Favoriten:</div>
+                    <div class="fav-grid">
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Pfirsich')">+ Pfirsich</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Banane')">+ Banane</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Trauben')">+ Trauben</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Schwarzbeeren')">+ Schwarzbeeren</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Himbeeren')">+ Himbeeren</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Erdbeeren')">+ Erdbeeren</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Apfelmus')">+ Apfelmus</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Apfel')">+ Apfel</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Birne')">+ Birne</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Datteln')">+ Datteln</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Maisstangeln')">+ Maisstangeln</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Krackers')">+ Krackers</button>
+                        <button class="fav-btn" onclick="addFavorite('afternoonSnack', 'Gurke')">+ Gurke</button>
+                    </div>
+                    <textarea id="afternoonSnack" class="meal-textarea" placeholder="Was wurde gegessen..."></textarea>
+                </div>
+                
+                <div class="meal-item">
+                    <div class="meal-label">Abendessen</div>
+                    <textarea id="dinner" class="meal-textarea" placeholder="Was wurde gegessen..."></textarea>
+                </div>
+            </div>
+            
+            <!-- Medikation -->
+            <div class="section">
+                <div class="section-title">💊 Medikation</div>
+                
+                <div class="med-box">
+                    <div class="med-title">Symbioflor (2x täglich)</div>
+                    <div class="checkbox-row">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="symbioflor-morning" class="checkbox">
+                            <label for="symbioflor-morning" class="checkbox-label">Morgens</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="symbioflor-evening" class="checkbox">
+                            <label for="symbioflor-evening" class="checkbox-label">Abends</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="med-box">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="vitaminD" class="checkbox">
+                        <label for="vitaminD" class="checkbox-label">Vitamin D Tropfen (1x täglich)</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Wetter -->
+            <div class="section">
+                <div class="section-title">🌤️ Wetter</div>
+                <div class="weather-grid">
+                    <button class="weather-btn" onclick="selectWeather('sunny')">☀️<br>Sonnig</button>
+                    <button class="weather-btn" onclick="selectWeather('cloudy')">☁️<br>Bewölkt</button>
+                    <button class="weather-btn" onclick="selectWeather('rainy')">🌧️<br>Regnerisch</button>
+                    <button class="weather-btn" onclick="selectWeather('snowy')">❄️<br>Schnee</button>
+                    <button class="weather-btn" onclick="selectWeather('windy')">💨<br>Wind</button>
+                    <button class="weather-btn" onclick="selectWeather('cold')">🥶<br>Kälte</button>
+                    <button class="weather-btn" onclick="selectWeather('hot')">🔥<br>Hitze</button>
+                </div>
+            </div>
+            
+            <!-- Hautzustand -->
+            <div class="section">
+                <div class="section-title">🩺 Hautzustand</div>
+                
+                <div class="body-item">
+                    <div class="body-label">Auge, rechts</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('eye-right', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('eye-right', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('eye-right', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('eye-right', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('eye-right', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Auge, links</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('eye-left', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('eye-left', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('eye-left', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('eye-left', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('eye-left', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Mund</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('mouth', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('mouth', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('mouth', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('mouth', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('mouth', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Hals</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('neck', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('neck', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('neck', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('neck', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('neck', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Nacken</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('nape', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('nape', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('nape', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('nape', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('nape', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Arm, rechts</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('arm-right', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('arm-right', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('arm-right', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('arm-right', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('arm-right', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Arm, links</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('arm-left', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('arm-left', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('arm-left', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('arm-left', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('arm-left', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Achsel, rechts</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('armpit-right', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('armpit-right', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('armpit-right', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('armpit-right', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('armpit-right', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Achsel, links</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('armpit-left', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('armpit-left', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('armpit-left', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('armpit-left', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('armpit-left', 4)">Extrem</button>
+                    </div>
+                </div>
+                
+                <div class="body-item">
+                    <div class="body-label">Kniekehle, links</div>
+                    <div class="severity-row">
+                        <button class="severity-btn level-0" onclick="selectSeverity('knee-left', 0)">Kein Exzem</button>
+                        <button class="severity-btn level-1" onclick="selectSeverity('knee-left', 1)">Leicht</button>
+                        <button class="severity-btn level-2" onclick="selectSeverity('knee-left', 2)">Mäßig</button>
+                        <button class="severity-btn level-3" onclick="selectSeverity('knee-left', 3)">Stark</button>
+                        <button class="severity-btn level-4" onclick="selectSeverity('knee-left', 4)">Extrem</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sonstige Einflüsse -->
+            <div class="section">
+                <div class="section-title">📝 Sonstige Einflüsse</div>
+                <textarea id="notes" class="notes-textarea" placeholder="Stress, Aktivitäten, Hautzustand, besondere Ereignisse..."></textarea>
+            </div>
+            
+            <!-- Speichern -->
+            <button class="save-btn" onclick="saveEntry()">+ Eintrag speichern</button>
+            
+            <!-- Export/Import -->
+            <div class="bottom-buttons">
+                <button class="bottom-btn" onclick="exportData()">📥 Export</button>
+                <label class="bottom-btn" style="cursor: pointer;">
+                    📤 Import
+                    <input type="file" id="importInput" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+            </div>
+            
+            <!-- Einträge -->
+            <div class="entries" id="entriesSection">
+                <div class="entries-title">Bisherige Einträge (<span id="entriesCount">0</span>)</div>
+                <div id="entriesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let entries = [];
+        let currentDate = new Date().toISOString().split('T')[0];
+        let selectedWeather = '';
+        let bodyConditions = {
+            'eye-right': 0, 'eye-left': 0, 'mouth': 0, 'neck': 0, 'nape': 0,
+            'arm-right': 0, 'arm-left': 0, 'armpit-right': 0, 'armpit-left': 0, 'knee-left': 0
+        };
+        
+        // Initialize
+        function init() {
+            loadFromStorage();
+            document.getElementById('dateInput').value = currentDate;
+            document.getElementById('dateInput').addEventListener('change', function() {
+                currentDate = this.value;
+                loadEntry();
+            });
+            loadEntry();
+            updateEntriesList();
+        }
+        
+        // Storage
+        function saveToStorage() {
+            try {
+                localStorage.setItem('neurodermitis-entries', JSON.stringify(entries));
+            } catch (e) {
+                console.log('Storage not available');
+            }
+        }
+        
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem('neurodermitis-entries');
+                if (saved) {
+                    entries = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.log('Could not load from storage');
+            }
+        }
+        
+        // Favorites
+        function addFavorite(mealType, food) {
+            const input = document.getElementById(mealType);
+            const current = input.value;
+            input.value = current ? current + ', ' + food : food;
+        }
+        
+        // Weather
+        function selectWeather(weather) {
+            document.querySelectorAll('.weather-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedWeather = weather;
+        }
+        
+        // Body condition
+        function selectSeverity(bodyPart, level) {
+            const container = event.target.parentElement;
+            container.querySelectorAll('.severity-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            bodyConditions[bodyPart] = level;
+        }
+        
+        // Save entry
+        function saveEntry() {
+            const entry = {
+                date: currentDate,
+                meals: {
+                    breakfast: document.getElementById('breakfast').value,
+                    morningSnack: document.getElementById('morningSnack').value,
+                    lunch: document.getElementById('lunch').value,
+                    afternoonSnack: document.getElementById('afternoonSnack').value,
+                    dinner: document.getElementById('dinner').value
+                },
+                medication: {
+                    symbioflor: {
+                        morning: document.getElementById('symbioflor-morning').checked,
+                        evening: document.getElementById('symbioflor-evening').checked
+                    },
+                    vitaminD: document.getElementById('vitaminD').checked
+                },
+                weather: selectedWeather,
+                bodyCondition: {...bodyConditions},
+                notes: document.getElementById('notes').value
+            };
+            
+            // Remove existing entry for this date
+            entries = entries.filter(e => e.date !== currentDate);
+            entries.push(entry);
+            entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            saveToStorage();
+            updateEntriesList();
+            
+            // Success feedback
+            const btn = document.querySelector('.save-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Gespeichert';
+            btn.style.background = '#16a34a';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '#22c55e';
+            }, 1500);
+        }
+        
+        // Load entry
+        function loadEntry() {
+            const entry = entries.find(e => e.date === currentDate);
+            
+            if (entry) {
+                // Load meals
+                document.getElementById('breakfast').value = entry.meals.breakfast || '';
+                document.getElementById('morningSnack').value = entry.meals.morningSnack || '';
+                document.getElementById('lunch').value = entry.meals.lunch || '';
+                document.getElementById('afternoonSnack').value = entry.meals.afternoonSnack || '';
+                document.getElementById('dinner').value = entry.meals.dinner || '';
+                
+                // Load medication
+                document.getElementById('symbioflor-morning').checked = entry.medication?.symbioflor?.morning || false;
+                document.getElementById('symbioflor-evening').checked = entry.medication?.symbioflor?.evening || false;
+                document.getElementById('vitaminD').checked = entry.medication?.vitaminD || false;
+                
+                // Load weather
+                selectedWeather = entry.weather || '';
+                document.querySelectorAll('.weather-btn').forEach(btn => btn.classList.remove('selected'));
+                if (selectedWeather) {
+                    const weatherBtn = document.querySelector(`[onclick="selectWeather('${selectedWeather}')"]`);
+                    if (weatherBtn) weatherBtn.classList.add('selected');
+                }
+                
+                // Load body condition
+                if (entry.bodyCondition) {
+                    bodyConditions = {...entry.bodyCondition};
+                } else {
+                    // Reset to default
+                    Object.keys(bodyConditions).forEach(key => bodyConditions[key] = 0);
+                }
+                
+                // Update severity buttons
+                document.querySelectorAll('.severity-btn').forEach(btn => btn.classList.remove('selected'));
+                Object.entries(bodyConditions).forEach(([bodyPart, level]) => {
+                    const btn = document.querySelector(`[onclick="selectSeverity('${bodyPart}', ${level})"]`);
+                    if (btn) btn.classList.add('selected');
+                });
+                
+                // Load notes
+                document.getElementById('notes').value = entry.notes || '';
+                
+            } else {
+                // Clear form
+                clearForm();
+            }
+        }
+        
+        // Clear form
+        function clearForm() {
+            document.querySelectorAll('.meal-textarea, .notes-textarea').forEach(input => input.value = '');
+            document.querySelectorAll('.checkbox').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.weather-btn').forEach(btn => btn.classList.remove('selected'));
+            
+            // Reset body conditions to "Kein Exzem"
+            Object.keys(bodyConditions).forEach(key => bodyConditions[key] = 0);
+            document.querySelectorAll('.severity-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelectorAll('[onclick*="selectSeverity"][onclick*=", 0)"]').forEach(btn => btn.classList.add('selected'));
+            
+            selectedWeather = '';
+        }
+        
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(entries, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportName = `neurodermitis-tagebuch-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportName);
+            linkElement.click();
+        }
+        
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        entries = importedData;
+                        saveToStorage();
+                        updateEntriesList();
+                        loadEntry();
+                        alert('Daten erfolgreich importiert!');
+                    } catch (error) {
+                        alert('Fehler beim Importieren der Daten');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+        
+        // Update entries list
+        function updateEntriesList() {
+            const count = document.getElementById('entriesCount');
+            const list = document.getElementById('entriesList');
+            
+            count.textContent = entries.length;
+            
+            if (entries.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: #6b7280; font-size: 12px; padding: 20px;">Noch keine Einträge</div>';
+                return;
+            }
+            
+            list.innerHTML = entries.slice(0, 5).map(entry => `
+                <div class="entry-item" onclick="loadEntryDate('${entry.date}')">
+                    <div class="entry-date">${new Date(entry.date).toLocaleDateString('de-DE')}</div>
+                    <div class="entry-preview">${entry.notes ? entry.notes.substring(0, 50) + '...' : 'Kein Notiz'}</div>
+                </div>
+            `).join('');
+        }
+        
+        // Load entry by date
+        function loadEntryDate(date) {
+            currentDate = date;
+            document.getElementById('dateInput').value = date;
+            loadEntry();
+        }
+        
+        // Initialize app when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
